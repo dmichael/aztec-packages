@@ -400,15 +400,15 @@ template <typename Flavor> class SumcheckProverRound {
                         current_block_size += 2;
                     } else {
                         if (current_block_size > 0) {
-                            thread_blocks.push_back(BlockOfContiguousRows{
-                                .starting_edge_idx = current_block_start, .size = current_block_size });
+                            thread_blocks.push_back(BlockOfContiguousRows{ .starting_edge_idx = current_block_start,
+                                                                           .size = current_block_size });
                             current_block_size = 0;
                         }
                     }
                 }
                 if (current_block_size > 0) {
-                    thread_blocks.push_back(BlockOfContiguousRows{ .starting_edge_idx = current_block_start,
-                                                                   .size = current_block_size });
+                    thread_blocks.push_back(
+                        BlockOfContiguousRows{ .starting_edge_idx = current_block_start, .size = current_block_size });
                 }
                 all_thread_blocks[chunk.thread_index] = std::move(thread_blocks);
             });
