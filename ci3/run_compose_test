@@ -34,5 +34,7 @@ trap cleanup EXIT
 setsid docker compose $name_arg up --exit-code-from=$exit_container --abort-on-container-exit --force-recreate &
 pid=$!
 wait $pid
-code=$?
+
+cid="$(docker compose $name_arg ps -q "$exit_container" | head -n1)"
+code=$(docker inspect -f '{{.State.ExitCode}}' "$cid" 2>/dev/null)
 exit $code
