@@ -18,14 +18,16 @@ docker compose $name_arg down --timeout 0 &> /dev/null
 
 function cleanup {
   # echo compose cleanup: $name_arg >/dev/tty
-  # If the container hasn't completed, wait up to 15 seconds for it to start.
+  # If the container hasn't completed, wait up to 10 seconds for it to start.
   # Bit of kludge, but otherwise the "down" could happen before the "up" has started.
-  SECONDS=0
-  while [[ -z "${code:-}" && $SECONDS -lt 15 ]] && \
-    ! docker compose $name_arg ps --format '{{.Service}} {{.State}}' | grep -q "running"; do
-      # echo waiting for compose to be running: $name_arg >/dev/tty
-      sleep 1
-  done
+  if [[ -n "${pid:-}" ]]; then
+    SECONDS=0
+    while [[ $SECONDS -lt 10 ]] && \
+      ! docker compose $name_arg ps --format '{{.Service}} {{.State}}' | grep -qE "running|exited"; do
+        # echo waiting for compose to be running: $name_arg >/dev/tty
+        sleep 1
+    done
+  fi
   # echo compose kill $name_arg >/dev/tty
   docker compose $name_arg down --timeout 0 &> /dev/null
 }
